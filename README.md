@@ -30,7 +30,7 @@ Deschide direct `PisicaDesktop.exe` (nu necesită instalare sau runtime extern �
 │   ├── build_macos.sh       # Script compilare Universal Binary macOS (.app + .zip)
 │   └── Sources/             # Cod sursă nativ Swift + AppKit (macOS)
 └── .github/workflows/
-    └── build-macos.yml      # Build automat pe GitHub Actions (macos-14 -> Releases)
+    └── build-macos.yml      # Build automat pe GitHub Actions (macos-latest -> Releases)
 ```
 
 ## Compilare din surse
