@@ -1,0 +1,47 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'macos/**'
+      - '.github/workflows/build-macos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Universal OlafDesktop.app (Apple Silicon + Intel)
+        run: |
+          chmod +x macos/build_macos.sh
+          ./macos/build_macos.sh
+
+      - name: Upload OlafDesktop-macOS.zip Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OlafDesktop-macOS
+          path: macos/build/OlafDesktop-macOS.zip
+          retention-days: 90
+
+      - name: Publish macOS Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: macos-latest
+          name: Olaf Desktop (macOS Universal)
+          body: |
+            Versiune nativă macOS (Universal: Apple Silicon M1–M4 + Intel), ~15–20 MB RAM, ~0% CPU.
+
+            **Cum se deschide pe Mac (prima dată):**
+            1. Dezarhivează `OlafDesktop-macOS.zip` și mută `OlafDesktop.app` în `Applications` (sau oriunde vrei).
+            2. Deoarece aplicația nu este semnată cu certificat plătit Apple Developer, la prima deschidere fă **Click dreapta (Control+Click) -> Open** (sau rulează în Terminal: `xattr -cr /Applications/OlafDesktop.app`).
+            3. Opțional, pentru săritura la dublu-click oriunde pe ecran, acordă acces în *System Settings -> Privacy & Security -> Accessibility*.
+          files: macos/build/OlafDesktop-macOS.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
