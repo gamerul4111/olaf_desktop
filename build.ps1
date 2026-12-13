@@ -2,15 +2,15 @@ $ErrorActionPreference = "Stop"
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $outExe = Join-Path $dir "PisicaDesktop.exe"
+$sources = Get-ChildItem -Path (Join-Path $dir "src") -Filter "*.cs" -Recurse | Select-Object -ExpandProperty FullName
 
-Write-Host "Compilare PisicaDesktop.exe..."
+Write-Host "Compilare PisicaDesktop.exe ($($sources.Count) fisiere sursa)..."
 & $csc /nologo /target:winexe /optimize+ /platform:anycpu `
     /r:System.dll `
     /r:System.Drawing.dll `
     /r:System.Windows.Forms.dll `
     /out:$outExe `
-    (Join-Path $dir "Program.cs") `
-    (Join-Path $dir "CatSprites.cs")
+    $sources
 
 if ($LASTEXITCODE -ne 0) {
     throw "Compilarea a esuat cu codul $LASTEXITCODE"
