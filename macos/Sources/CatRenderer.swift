@@ -16,21 +16,23 @@ final class CatRenderer {
 
     private(set) var scale: Int = 3
     private(set) var coat: CatCoat = .olaf
+    private(set) var wearSantaHat: Bool = false
     private(set) var windowWidth: Int = 0
     private(set) var windowHeight: Int = 0
     private(set) var particleHeadroom: Int = 0
 
-    init(initialScale: Int, initialCoat: CatCoat) {
-        rebuildCache(scale: initialScale, coat: initialCoat)
+    init(initialScale: Int, initialCoat: CatCoat, initialSantaHat: Bool) {
+        rebuildCache(scale: initialScale, coat: initialCoat, wearSantaHat: initialSantaHat)
     }
 
-    func rebuildCache(scale newScale: Int, coat newCoat: CatCoat) {
+    func rebuildCache(scale newScale: Int, coat newCoat: CatCoat, wearSantaHat newSantaHat: Bool) {
         cacheRight.removeAll(keepingCapacity: true)
         cacheLeft.removeAll(keepingCapacity: true)
 
         scale = newScale
         coat = newCoat
-        rawFrames = CatSprites.buildAllFrames(coat: newCoat)
+        wearSantaHat = newSantaHat
+        rawFrames = CatSprites.buildAllFrames(coat: newCoat, wearSantaHat: newSantaHat)
         particleHeadroom = 10 * newScale
         windowWidth = CatSprites.gridW * newScale
         windowHeight = CatSprites.gridH * newScale + particleHeadroom

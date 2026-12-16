@@ -22,11 +22,11 @@ namespace PisicaDesktop
 
         public Icon AppIcon { get { return _icon; } }
 
-        public TrayMenuController(CatPetForm host, AppSettings settings)
+        public TrayMenuController(CatPetForm host, AppSettings settings, bool wearSantaHat)
         {
             _host = host;
             _settings = settings;
-            _icon = SpritePalette.CreateTrayIcon(_settings.Coat);
+            _icon = SpritePalette.CreateTrayIcon(_settings.Coat, wearSantaHat);
             _menu = BuildMenu();
 
             _trayIcon = new NotifyIcon();
@@ -42,10 +42,10 @@ namespace PisicaDesktop
             UpdateChecks();
         }
 
-        public void UpdateCoatIcon()
+        public void UpdateIcon(bool wearSantaHat)
         {
             Icon oldIcon = _icon;
-            _icon = SpritePalette.CreateTrayIcon(_settings.Coat);
+            _icon = SpritePalette.CreateTrayIcon(_settings.Coat, wearSantaHat);
             _trayIcon.Icon = _icon;
             if (oldIcon != null) oldIcon.Dispose();
         }

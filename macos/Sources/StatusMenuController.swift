@@ -27,7 +27,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private var miClickThrough: NSMenuItem!
     private var miPause: NSMenuItem!
 
-    init(host: CatWindowController, settings: AppSettings) {
+    init(host: CatWindowController, settings: AppSettings, wearSantaHat: Bool) {
         self.host = host
         self.settings = settings
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -36,14 +36,14 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         buildMenu()
         menu.delegate = self
-        statusItem.button?.image = SpritePalette.createStatusBarIcon(coat: settings.coat)
+        statusItem.button?.image = SpritePalette.createStatusBarIcon(coat: settings.coat, wearSantaHat: wearSantaHat)
         statusItem.button?.toolTip = "Olaf Desktop (click pt opțiuni)"
         statusItem.menu = menu
         updateChecks()
     }
 
-    func updateCoatIcon() {
-        statusItem.button?.image = SpritePalette.createStatusBarIcon(coat: settings.coat)
+    func updateIcon(wearSantaHat: Bool) {
+        statusItem.button?.image = SpritePalette.createStatusBarIcon(coat: settings.coat, wearSantaHat: wearSantaHat)
     }
 
     private func addItem(_ targetMenu: NSMenu, title: String, action: Selector, tag: Int = 0) -> NSMenuItem {

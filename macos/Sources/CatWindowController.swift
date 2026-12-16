@@ -60,7 +60,8 @@ final class CatWindowController: NSObject {
 
     override init() {
         settings = AppSettings.load()
-        renderer = CatRenderer(initialScale: settings.scale, initialCoat: settings.coat)
+        let holidayHat = CatSprites.isSantaHatSeason()
+        renderer = CatRenderer(initialScale: settings.scale, initialCoat: settings.coat, initialSantaHat: holidayHat)
         behavior = CatBehavior(settings: settings)
         behavior.syncDimensions(
             scale: renderer.scale,
@@ -91,7 +92,7 @@ final class CatWindowController: NSObject {
         applyWindowLevel()
         window.orderFrontRegardless()
 
-        statusMenu = StatusMenuController(host: self, settings: settings)
+        statusMenu = StatusMenuController(host: self, settings: settings, wearSantaHat: holidayHat)
         installGlobalDoubleClickMonitor()
 
         NotificationCenter.default.addObserver(
@@ -154,7 +155,7 @@ final class CatWindowController: NSObject {
         if renderer.scale == newScale { return }
         settings.scale = newScale
         settings.save()
-        renderer.rebuildCache(scale: newScale, coat: settings.coat)
+        renderer.rebuildCache(scale: newScale, coat: settings.coat, wearSantaHat: CatSprites.isSantaHatSeason())
         behavior.syncDimensions(
             scale: renderer.scale,
             winW: renderer.windowWidth,
@@ -173,8 +174,9 @@ final class CatWindowController: NSObject {
         if renderer.coat == newCoat { return }
         settings.coat = newCoat
         settings.save()
-        renderer.rebuildCache(scale: settings.scale, coat: newCoat)
-        statusMenu.updateCoatIcon()
+        let holidayHat = CatSprites.isSantaHatSeason()
+        renderer.rebuildCache(scale: settings.scale, coat: newCoat, wearSantaHat: holidayHat)
+        statusMenu.updateIcon(wearSantaHat: holidayHat)
         render(force: true)
     }
 
@@ -286,6 +288,13 @@ final class CatWindowController: NSObject {
             screenRefreshCounter = 0
             behavior.refreshScreenBounds()
             behavior.snapToGroundIfIdle()
+
+            // Lightweight date check (~once every 5-15s) to toggle Santa hat automatically across Dec 1 / Jan 1
+            let shouldWearHat = CatSprites.isSantaHatSeason()
+            if shouldWearHat != renderer.wearSantaHat {
+                renderer.rebuildCache(scale: settings.scale, coat: settings.coat, wearSantaHat: shouldWearHat)
+                statusMenu.updateIcon(wearSantaHat: shouldWearHat)
+            }
         }
 
         behavior.tick()

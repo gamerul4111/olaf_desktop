@@ -28,7 +28,8 @@ namespace PisicaDesktop
         public CatPetForm()
         {
             _settings = AppSettings.Load();
-            _renderer = new CatRenderer(_settings.Scale, _settings.Coat);
+            bool holidayHat = CatSprites.IsSantaHatSeason();
+            _renderer = new CatRenderer(_settings.Scale, _settings.Coat, holidayHat);
             _behavior = new CatBehavior(_settings);
             _behavior.SyncDimensions(_renderer.Scale, _renderer.WindowWidth, _renderer.WindowHeight, _renderer.ParticleHeadroom);
 
@@ -41,7 +42,7 @@ namespace PisicaDesktop
 
             _behavior.PlaceInitialPosition();
 
-            _tray = new TrayMenuController(this, _settings);
+            _tray = new TrayMenuController(this, _settings, holidayHat);
             Icon = _tray.AppIcon;
 
             _mouseHook = new GlobalMouseHook();
@@ -117,7 +118,7 @@ namespace PisicaDesktop
             if (_renderer.Scale == newScale) return;
             _settings.Scale = newScale;
             _settings.Save();
-            _renderer.RebuildCache(newScale, _settings.Coat);
+            _renderer.RebuildCache(newScale, _settings.Coat, CatSprites.IsSantaHatSeason());
             _behavior.SyncDimensions(_renderer.Scale, _renderer.WindowWidth, _renderer.WindowHeight, _renderer.ParticleHeadroom);
             Size = new Size(_renderer.WindowWidth, _renderer.WindowHeight);
             _behavior.PosY = _behavior.GetGroundY();
@@ -130,8 +131,9 @@ namespace PisicaDesktop
             if (_renderer.Coat == newCoat) return;
             _settings.Coat = newCoat;
             _settings.Save();
-            _renderer.RebuildCache(_settings.Scale, newCoat);
-            _tray.UpdateCoatIcon();
+            bool holidayHat = CatSprites.IsSantaHatSeason();
+            _renderer.RebuildCache(_settings.Scale, newCoat, holidayHat);
+            _tray.UpdateIcon(holidayHat);
             Icon = _tray.AppIcon;
             Render(true);
         }
@@ -293,6 +295,15 @@ namespace PisicaDesktop
                 {
                     NativeMethods.SetWindowPos(Handle, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
                         NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+                }
+
+                // Lightweight date check (~once every 5-15s) to toggle Santa hat automatically across Dec 1 / Jan 1
+                bool shouldWearHat = CatSprites.IsSantaHatSeason();
+                if (shouldWearHat != _renderer.WearSantaHat)
+                {
+                    _renderer.RebuildCache(_settings.Scale, _settings.Coat, shouldWearHat);
+                    _tray.UpdateIcon(shouldWearHat);
+                    Icon = _tray.AppIcon;
                 }
             }
 

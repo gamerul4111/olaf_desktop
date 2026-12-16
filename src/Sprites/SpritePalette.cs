@@ -26,6 +26,10 @@ namespace PisicaDesktop
                 case 'z': return Color.FromArgb(255, 132, 178, 226);  // sleep Z blue
                 case 'Z': return Color.FromArgb(255, 222, 238, 255);  // sleep Z highlight
                 case 'y': return Color.FromArgb(255, 248, 206, 92);   // curious ! yellow
+                case 'R': return Color.FromArgb(255, 224, 36, 44);    // festive Santa hat bright red
+                case 'r': return Color.FromArgb(255, 174, 22, 32);    // festive Santa hat shaded crimson
+                case 'f': return Color.FromArgb(255, 252, 252, 255);  // festive Santa hat fluffy white trim/pom-pom
+                case 'F': return Color.FromArgb(255, 214, 220, 232);  // festive Santa hat shaded white trim
             }
 
             switch (coat)
@@ -270,9 +274,11 @@ namespace PisicaDesktop
             "................"
         };
 
-        public static Icon CreateTrayIcon(CatCoat coat)
+        public static Icon CreateTrayIcon(CatCoat coat, bool wearSantaHat)
         {
             string[] iconGrid = CatCoatModels.TransformIcon(IconGrid, coat);
+            if (wearSantaHat)
+                iconGrid = CatSprites.OverlayIconSantaHat(iconGrid);
             int s = 2;
             byte[] px = new byte[(16 * s) * (16 * s) * 4];
             DrawGridIntoBuffer(px, 16 * s, 16 * s, iconGrid, 16, 16, 0, 0, s, false, coat);

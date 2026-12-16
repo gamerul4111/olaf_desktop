@@ -25,25 +25,27 @@ namespace PisicaDesktop
 
         public int Scale { get; private set; }
         public CatCoat Coat { get; private set; }
+        public bool WearSantaHat { get; private set; }
         public int WindowWidth { get; private set; }
         public int WindowHeight { get; private set; }
         public int ParticleHeadroom { get; private set; }
 
-        public CatRenderer(int initialScale, CatCoat initialCoat)
+        public CatRenderer(int initialScale, CatCoat initialCoat, bool initialSantaHat)
         {
             IntPtr screenDc = NativeMethods.GetDC(IntPtr.Zero);
             _memDC = NativeMethods.CreateCompatibleDC(screenDc);
             NativeMethods.ReleaseDC(IntPtr.Zero, screenDc);
 
-            RebuildCache(initialScale, initialCoat);
+            RebuildCache(initialScale, initialCoat, initialSantaHat);
         }
 
-        public void RebuildCache(int scale, CatCoat coat)
+        public void RebuildCache(int scale, CatCoat coat, bool wearSantaHat)
         {
             ClearCache();
             Scale = scale;
             Coat = coat;
-            _rawFrames = CatSprites.BuildAllFrames(coat);
+            WearSantaHat = wearSantaHat;
+            _rawFrames = CatSprites.BuildAllFrames(coat, wearSantaHat);
             ParticleHeadroom = 10 * scale;
             WindowWidth = CatSprites.GridW * scale;
             WindowHeight = CatSprites.GridH * scale + ParticleHeadroom;

@@ -20,6 +20,10 @@ enum SpritePalette {
         case UInt8(ascii: "z"): return RGBA(r: 132, g: 178, b: 226, a: 255)
         case UInt8(ascii: "Z"): return RGBA(r: 222, g: 238, b: 255, a: 255)
         case UInt8(ascii: "y"): return RGBA(r: 248, g: 206, b: 92,  a: 255)
+        case UInt8(ascii: "R"): return RGBA(r: 224, g: 36,  b: 44,  a: 255)
+        case UInt8(ascii: "r"): return RGBA(r: 174, g: 22,  b: 32,  a: 255)
+        case UInt8(ascii: "f"): return RGBA(r: 252, g: 252, b: 255, a: 255)
+        case UInt8(ascii: "F"): return RGBA(r: 214, g: 220, b: 232, a: 255)
         default: break
         }
 
@@ -234,11 +238,14 @@ enum SpritePalette {
         "................"
     ]
 
-    static func createStatusBarIcon(coat: CatCoat = .olaf) -> NSImage {
+    static func createStatusBarIcon(coat: CatCoat = .olaf, wearSantaHat: Bool = false) -> NSImage {
         let scale = 2
         let sizePx = 16 * scale
         var px = [UInt8](repeating: 0, count: sizePx * sizePx * 4)
-        let transformed = CatCoatModels.transformIcon(iconGrid, coat: coat)
+        var transformed = CatCoatModels.transformIcon(iconGrid, coat: coat)
+        if wearSantaHat {
+            transformed = CatSprites.overlayIconSantaHat(transformed)
+        }
         drawGridIntoBuffer(
             dest: &px, destW: sizePx, destH: sizePx,
             rows: transformed, gridW: 16, gridH: 16,
