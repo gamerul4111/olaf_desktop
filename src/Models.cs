@@ -1,5 +1,13 @@
 namespace PisicaDesktop
 {
+    internal enum CatCoat
+    {
+        Olaf = 0,
+        Tabby = 1,
+        Tuxedo = 2,
+        BritishGrey = 3
+    }
+
     internal enum CatState
     {
         Walk,

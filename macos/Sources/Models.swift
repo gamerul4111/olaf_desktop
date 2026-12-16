@@ -1,5 +1,12 @@
 import Foundation
 
+enum CatCoat: Int {
+    case olaf = 0
+    case tabby = 1
+    case tuxedo = 2
+    case britishGrey = 3
+}
+
 enum CatState {
     case walk
     case chaseMouse

@@ -8,6 +8,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     let menu: NSMenu
 
+    private var miCoatOlaf: NSMenuItem!
+    private var miCoatTabby: NSMenuItem!
+    private var miCoatTuxedo: NSMenuItem!
+    private var miCoatBritish: NSMenuItem!
     private var miScale2: NSMenuItem!
     private var miScale3: NSMenuItem!
     private var miScale4: NSMenuItem!
@@ -32,10 +36,14 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         buildMenu()
         menu.delegate = self
-        statusItem.button?.image = SpritePalette.createStatusBarIcon()
+        statusItem.button?.image = SpritePalette.createStatusBarIcon(coat: settings.coat)
         statusItem.button?.toolTip = "Olaf Desktop (click pt opțiuni)"
         statusItem.menu = menu
         updateChecks()
+    }
+
+    func updateCoatIcon() {
+        statusItem.button?.image = SpritePalette.createStatusBarIcon(coat: settings.coat)
     }
 
     private func addItem(_ targetMenu: NSMenu, title: String, action: Selector, tag: Int = 0) -> NSMenuItem {
@@ -72,6 +80,15 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
+        let coatRoot = NSMenuItem(title: "Blană", action: nil, keyEquivalent: "")
+        let coatSub = NSMenu()
+        miCoatOlaf    = addItem(coatSub, title: "Olaf (de bază)", action: #selector(onCoat(_:)), tag: CatCoat.olaf.rawValue)
+        miCoatTabby   = addItem(coatSub, title: "Misu (Tabby)", action: #selector(onCoat(_:)), tag: CatCoat.tabby.rawValue)
+        miCoatTuxedo  = addItem(coatSub, title: "Oreo (Tuxedo)", action: #selector(onCoat(_:)), tag: CatCoat.tuxedo.rawValue)
+        miCoatBritish = addItem(coatSub, title: "Puppy (Scottish Fold)", action: #selector(onCoat(_:)), tag: CatCoat.britishGrey.rawValue)
+        coatRoot.submenu = coatSub
+        menu.addItem(coatRoot)
+
         let sizeRoot = NSMenuItem(title: "Mărime", action: nil, keyEquivalent: "")
         let sizeSub = NSMenu()
         miScale2 = addItem(sizeSub, title: "Mică (2x)", action: #selector(onScale(_:)), tag: 2)
@@ -107,6 +124,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     func updateChecks() {
+        miCoatOlaf.state = (settings.coat == .olaf) ? .on : .off
+        miCoatTabby.state = (settings.coat == .tabby) ? .on : .off
+        miCoatTuxedo.state = (settings.coat == .tuxedo) ? .on : .off
+        miCoatBritish.state = (settings.coat == .britishGrey) ? .on : .off
         miScale2.state = (settings.scale == 2) ? .on : .off
         miScale3.state = (settings.scale == 3) ? .on : .off
         miScale4.state = (settings.scale == 4) ? .on : .off
@@ -159,6 +180,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     @objc private func onToggleLockPose() {
         host?.toggleLockPose()
         updateChecks()
+    }
+
+    @objc private func onCoat(_ sender: NSMenuItem) {
+        if let coat = CatCoat(rawValue: sender.tag) {
+            host?.changeCoat(coat)
+            updateChecks()
+        }
     }
 
     @objc private func onScale(_ sender: NSMenuItem) {

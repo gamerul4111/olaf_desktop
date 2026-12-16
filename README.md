@@ -19,7 +19,7 @@ Deschide direct `PisicaDesktop.exe` (nu necesită instalare sau runtime extern �
 ## Funcționalități
 - Se plimbă pe bara de jos (Taskbar pe Windows / Dock pe macOS), întoarce capul, stă jos, se spală pe lăbuță, face poziția „pâinică” (loaf), se întinde pe spate și doarme cu animație `Zzz`.
 - **Interacțiune cu mouse-ul**: urmărește cursorul cu privirea, se bucură cu inimioare când o mângâi cu cursorul sau cu click, dă cu lăbuța după mouse, poate fi ridicată prin drag & drop și sare în două labe (`\o/`) la dublu-click.
-- **Meniu click-dreapta & System Tray / Menu Bar**: acțiuni manuale (cu durate lungi), blocare poziție curentă, mărime (`2x`/`3x`/`4x`), viteză, poziție pe bară/Dock, click-through, pauză.
+- **Meniu click-dreapta & System Tray / Menu Bar**: selecție blană (`Olaf (de bază)`, `Misu (Tabby)`, `Oreo (Tuxedo)`, `Puppy (Scottish Fold)`), acțiuni manuale (cu durate lungi), blocare poziție curentă, mărime (`2x`/`3x`/`4x`), viteză, poziție pe bară/Dock, click-through, pauză.
 
 ## Structura proiectului
 ```text

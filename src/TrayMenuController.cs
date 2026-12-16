@@ -9,10 +9,11 @@ namespace PisicaDesktop
     {
         private readonly AppSettings _settings;
         private readonly CatPetForm _host;
-        private readonly Icon _icon;
+        private Icon _icon;
         private readonly ContextMenuStrip _menu;
         private readonly NotifyIcon _trayIcon;
 
+        private ToolStripMenuItem _miCoatOlaf, _miCoatTabby, _miCoatTuxedo, _miCoatBritish;
         private ToolStripMenuItem _miScale2, _miScale3, _miScale4;
         private ToolStripMenuItem _miSpeed0, _miSpeed1, _miSpeed2;
         private ToolStripMenuItem _miPosAbove, _miPosOver;
@@ -25,7 +26,7 @@ namespace PisicaDesktop
         {
             _host = host;
             _settings = settings;
-            _icon = SpritePalette.CreateTrayIcon();
+            _icon = SpritePalette.CreateTrayIcon(_settings.Coat);
             _menu = BuildMenu();
 
             _trayIcon = new NotifyIcon();
@@ -39,6 +40,14 @@ namespace PisicaDesktop
             };
 
             UpdateChecks();
+        }
+
+        public void UpdateCoatIcon()
+        {
+            Icon oldIcon = _icon;
+            _icon = SpritePalette.CreateTrayIcon(_settings.Coat);
+            _trayIcon.Icon = _icon;
+            if (oldIcon != null) oldIcon.Dispose();
         }
 
         public void ShowAtCursor()
@@ -109,6 +118,18 @@ namespace PisicaDesktop
             menu.Items.Add(_miLockPose);
 
             menu.Items.Add(new ToolStripSeparator());
+
+            ToolStripMenuItem miCoat = new ToolStripMenuItem("Blană");
+            _miCoatOlaf    = new ToolStripMenuItem("Olaf (de bază)");
+            _miCoatTabby   = new ToolStripMenuItem("Misu (Tabby)");
+            _miCoatTuxedo  = new ToolStripMenuItem("Oreo (Tuxedo)");
+            _miCoatBritish = new ToolStripMenuItem("Puppy (Scottish Fold)");
+            _miCoatOlaf.Click    += delegate { _host.ChangeCoat(CatCoat.Olaf); UpdateChecks(); };
+            _miCoatTabby.Click   += delegate { _host.ChangeCoat(CatCoat.Tabby); UpdateChecks(); };
+            _miCoatTuxedo.Click  += delegate { _host.ChangeCoat(CatCoat.Tuxedo); UpdateChecks(); };
+            _miCoatBritish.Click += delegate { _host.ChangeCoat(CatCoat.BritishGrey); UpdateChecks(); };
+            miCoat.DropDownItems.AddRange(new ToolStripItem[] { _miCoatOlaf, _miCoatTabby, _miCoatTuxedo, _miCoatBritish });
+            menu.Items.Add(miCoat);
 
             ToolStripMenuItem miSize = new ToolStripMenuItem("Mărime");
             _miScale2 = new ToolStripMenuItem("Mică (2x)");
@@ -191,6 +212,10 @@ namespace PisicaDesktop
 
         public void UpdateChecks()
         {
+            _miCoatOlaf.Checked = (_settings.Coat == CatCoat.Olaf);
+            _miCoatTabby.Checked = (_settings.Coat == CatCoat.Tabby);
+            _miCoatTuxedo.Checked = (_settings.Coat == CatCoat.Tuxedo);
+            _miCoatBritish.Checked = (_settings.Coat == CatCoat.BritishGrey);
             _miScale2.Checked = (_settings.Scale == 2);
             _miScale3.Checked = (_settings.Scale == 3);
             _miScale4.Checked = (_settings.Scale == 4);

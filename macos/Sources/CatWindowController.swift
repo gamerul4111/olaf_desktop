@@ -60,7 +60,7 @@ final class CatWindowController: NSObject {
 
     override init() {
         settings = AppSettings.load()
-        renderer = CatRenderer(rawFrames: CatSprites.buildAllFrames(), initialScale: settings.scale)
+        renderer = CatRenderer(initialScale: settings.scale, initialCoat: settings.coat)
         behavior = CatBehavior(settings: settings)
         behavior.syncDimensions(
             scale: renderer.scale,
@@ -154,7 +154,7 @@ final class CatWindowController: NSObject {
         if renderer.scale == newScale { return }
         settings.scale = newScale
         settings.save()
-        renderer.rebuildCache(scale: newScale)
+        renderer.rebuildCache(scale: newScale, coat: settings.coat)
         behavior.syncDimensions(
             scale: renderer.scale,
             winW: renderer.windowWidth,
@@ -166,6 +166,15 @@ final class CatWindowController: NSObject {
         let newSize = NSSize(width: renderer.windowWidth, height: renderer.windowHeight)
         window.setContentSize(newSize)
         canvas.frame = NSRect(origin: .zero, size: newSize)
+        render(force: true)
+    }
+
+    func changeCoat(_ newCoat: CatCoat) {
+        if renderer.coat == newCoat { return }
+        settings.coat = newCoat
+        settings.save()
+        renderer.rebuildCache(scale: settings.scale, coat: newCoat)
+        statusMenu.updateCoatIcon()
         render(force: true)
     }
 

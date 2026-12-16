@@ -12,6 +12,7 @@ namespace PisicaDesktop
 
         public int Scale = 3;                 // 2 = Mic, 3 = Normal, 4 = Mare
         public int SpeedMode = 1;             // 0 = Liniștită, 1 = Normală, 2 = Energică
+        public CatCoat Coat = CatCoat.Olaf;   // 0 = Olaf, 1 = Tabby, 2 = Tuxedo, 3 = British Grey
         public bool OverTaskbar = false;      // false = deasupra barei, true = peste bară
         public bool ClickThrough = false;
         public bool MouseInteractive = true;
@@ -45,6 +46,7 @@ namespace PisicaDesktop
                     int iv;
                     if (k == "Scale" && int.TryParse(v, out iv) && (iv == 2 || iv == 3 || iv == 4)) s.Scale = iv;
                     else if (k == "SpeedMode" && int.TryParse(v, out iv) && (iv >= 0 && iv <= 2)) s.SpeedMode = iv;
+                    else if (k == "Coat" && int.TryParse(v, out iv) && (iv >= 0 && iv <= 3)) s.Coat = (CatCoat)iv;
                     else if (k == "OverTaskbar") s.OverTaskbar = (v == "1");
                     else if (k == "ClickThrough") s.ClickThrough = (v == "1");
                     else if (k == "MouseInteractive") s.MouseInteractive = (v == "1");
@@ -66,6 +68,7 @@ namespace PisicaDesktop
                 {
                     "Scale=" + Scale,
                     "SpeedMode=" + SpeedMode,
+                    "Coat=" + (int)Coat,
                     "OverTaskbar=" + (OverTaskbar ? "1" : "0"),
                     "ClickThrough=" + (ClickThrough ? "1" : "0"),
                     "MouseInteractive=" + (MouseInteractive ? "1" : "0"),

@@ -5,7 +5,7 @@ import Foundation
 // Pre-caches scaled CGImages for zero-allocation normal rendering, and uses a single
 // reusable premultiplied RGBA buffer when floating particles (hearts / Zzz / !) are active.
 final class CatRenderer {
-    private let rawFrames: [String: [String]]
+    private var rawFrames: [String: [String]] = [:]
     private var cacheRight: [String: CGImage] = [:]
     private var cacheLeft: [String: CGImage] = [:]
     private var compositeBytes: [UInt8] = []
@@ -15,29 +15,31 @@ final class CatRenderer {
     private var renderedHadParticles: Bool = false
 
     private(set) var scale: Int = 3
+    private(set) var coat: CatCoat = .olaf
     private(set) var windowWidth: Int = 0
     private(set) var windowHeight: Int = 0
     private(set) var particleHeadroom: Int = 0
 
-    init(rawFrames: [String: [String]], initialScale: Int) {
-        self.rawFrames = rawFrames
-        rebuildCache(scale: initialScale)
+    init(initialScale: Int, initialCoat: CatCoat) {
+        rebuildCache(scale: initialScale, coat: initialCoat)
     }
 
-    func rebuildCache(scale newScale: Int) {
+    func rebuildCache(scale newScale: Int, coat newCoat: CatCoat) {
         cacheRight.removeAll(keepingCapacity: true)
         cacheLeft.removeAll(keepingCapacity: true)
 
         scale = newScale
+        coat = newCoat
+        rawFrames = CatSprites.buildAllFrames(coat: newCoat)
         particleHeadroom = 10 * newScale
         windowWidth = CatSprites.gridW * newScale
         windowHeight = CatSprites.gridH * newScale + particleHeadroom
 
         for (key, rows) in rawFrames {
-            if let imgR = CatSprites.renderFrame(rows, scale: newScale, flipX: false, topPadPixels: particleHeadroom) {
+            if let imgR = CatSprites.renderFrame(rows, scale: newScale, flipX: false, topPadPixels: particleHeadroom, coat: newCoat) {
                 cacheRight[key] = imgR
             }
-            if let imgL = CatSprites.renderFrame(rows, scale: newScale, flipX: true, topPadPixels: particleHeadroom) {
+            if let imgL = CatSprites.renderFrame(rows, scale: newScale, flipX: true, topPadPixels: particleHeadroom, coat: newCoat) {
                 cacheLeft[key] = imgL
             }
         }
@@ -86,7 +88,8 @@ final class CatRenderer {
         SpritePalette.drawGridIntoBuffer(
             dest: &compositeBytes, destW: windowWidth, destH: windowHeight,
             rows: rows, gridW: CatSprites.gridW, gridH: CatSprites.gridH,
-            offsetX: 0, offsetY: particleHeadroom, scale: scale, flipX: facingLeft
+            offsetX: 0, offsetY: particleHeadroom, scale: scale, flipX: facingLeft,
+            coat: coat
         )
 
         let pScale = max(1, scale - 1)
@@ -100,7 +103,8 @@ final class CatRenderer {
             SpritePalette.drawGridIntoBuffer(
                 dest: &compositeBytes, destW: windowWidth, destH: windowHeight,
                 rows: grid, gridW: 7, gridH: 7,
-                offsetX: Int(p.x), offsetY: Int(p.y), scale: pScale, flipX: false
+                offsetX: Int(p.x), offsetY: Int(p.y), scale: pScale, flipX: false,
+                coat: coat
             )
         }
 

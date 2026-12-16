@@ -17,6 +17,7 @@ SWIFT_FILES=(
   "$SRC_DIR/Models.swift"
   "$SRC_DIR/AppSettings.swift"
   "$SRC_DIR/Sprites/SpritePalette.swift"
+  "$SRC_DIR/Sprites/CatCoatModels.swift"
   "$SRC_DIR/Sprites/CatHeads.swift"
   "$SRC_DIR/Sprites/CatBodies.swift"
   "$SRC_DIR/Sprites/CatSprites.swift"

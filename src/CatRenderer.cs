@@ -9,7 +9,7 @@ namespace PisicaDesktop
     // uses a pure managed premultiplied BGRA scratch buffer when particles are active.
     internal sealed class CatRenderer : IDisposable
     {
-        private readonly Dictionary<string, string[]> _rawFrames;
+        private Dictionary<string, string[]> _rawFrames;
         private readonly Dictionary<string, IntPtr> _hbitmapsRight = new Dictionary<string, IntPtr>();
         private readonly Dictionary<string, IntPtr> _hbitmapsLeft = new Dictionary<string, IntPtr>();
 
@@ -24,33 +24,35 @@ namespace PisicaDesktop
         private bool _renderedHadParticles;
 
         public int Scale { get; private set; }
+        public CatCoat Coat { get; private set; }
         public int WindowWidth { get; private set; }
         public int WindowHeight { get; private set; }
         public int ParticleHeadroom { get; private set; }
 
-        public CatRenderer(Dictionary<string, string[]> rawFrames, int initialScale)
+        public CatRenderer(int initialScale, CatCoat initialCoat)
         {
-            _rawFrames = rawFrames;
             IntPtr screenDc = NativeMethods.GetDC(IntPtr.Zero);
             _memDC = NativeMethods.CreateCompatibleDC(screenDc);
             NativeMethods.ReleaseDC(IntPtr.Zero, screenDc);
 
-            RebuildCache(initialScale);
+            RebuildCache(initialScale, initialCoat);
         }
 
-        public void RebuildCache(int scale)
+        public void RebuildCache(int scale, CatCoat coat)
         {
             ClearCache();
             Scale = scale;
+            Coat = coat;
+            _rawFrames = CatSprites.BuildAllFrames(coat);
             ParticleHeadroom = 10 * scale;
             WindowWidth = CatSprites.GridW * scale;
             WindowHeight = CatSprites.GridH * scale + ParticleHeadroom;
 
             foreach (KeyValuePair<string, string[]> kv in _rawFrames)
             {
-                using (Bitmap fullR = CatSprites.RenderFrame(kv.Value, scale, false, ParticleHeadroom))
+                using (Bitmap fullR = CatSprites.RenderFrame(kv.Value, scale, false, ParticleHeadroom, coat))
                     _hbitmapsRight[kv.Key] = fullR.GetHbitmap(Color.FromArgb(0));
-                using (Bitmap fullL = CatSprites.RenderFrame(kv.Value, scale, true, ParticleHeadroom))
+                using (Bitmap fullL = CatSprites.RenderFrame(kv.Value, scale, true, ParticleHeadroom, coat))
                     _hbitmapsLeft[kv.Key] = fullL.GetHbitmap(Color.FromArgb(0));
             }
 
@@ -114,7 +116,7 @@ namespace PisicaDesktop
                     SpritePalette.DrawGridIntoBuffer(
                         _compositeBytes, WindowWidth, WindowHeight,
                         frameRows, CatSprites.GridW, CatSprites.GridH,
-                        0, ParticleHeadroom, Scale, facingLeft);
+                        0, ParticleHeadroom, Scale, facingLeft, Coat);
 
                     int pScale = Math.Max(1, Scale - 1);
                     for (int i = 0; i < particles.Length; i++)
@@ -129,7 +131,7 @@ namespace PisicaDesktop
                         SpritePalette.DrawGridIntoBuffer(
                             _compositeBytes, WindowWidth, WindowHeight,
                             pGrid, 7, 7,
-                            (int)particles[i].X, (int)particles[i].Y, pScale, false);
+                            (int)particles[i].X, (int)particles[i].Y, pScale, false, Coat);
                     }
 
                     SpritePalette.CopyBytesToBitmap(_compositeBytes, _compositeBitmap);

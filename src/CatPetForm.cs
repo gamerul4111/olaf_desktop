@@ -28,7 +28,7 @@ namespace PisicaDesktop
         public CatPetForm()
         {
             _settings = AppSettings.Load();
-            _renderer = new CatRenderer(CatSprites.BuildAllFrames(), _settings.Scale);
+            _renderer = new CatRenderer(_settings.Scale, _settings.Coat);
             _behavior = new CatBehavior(_settings);
             _behavior.SyncDimensions(_renderer.Scale, _renderer.WindowWidth, _renderer.WindowHeight, _renderer.ParticleHeadroom);
 
@@ -117,11 +117,22 @@ namespace PisicaDesktop
             if (_renderer.Scale == newScale) return;
             _settings.Scale = newScale;
             _settings.Save();
-            _renderer.RebuildCache(newScale);
+            _renderer.RebuildCache(newScale, _settings.Coat);
             _behavior.SyncDimensions(_renderer.Scale, _renderer.WindowWidth, _renderer.WindowHeight, _renderer.ParticleHeadroom);
             Size = new Size(_renderer.WindowWidth, _renderer.WindowHeight);
             _behavior.PosY = _behavior.GetGroundY();
             _behavior.ClampPosX();
+            Render(true);
+        }
+
+        public void ChangeCoat(CatCoat newCoat)
+        {
+            if (_renderer.Coat == newCoat) return;
+            _settings.Coat = newCoat;
+            _settings.Save();
+            _renderer.RebuildCache(_settings.Scale, newCoat);
+            _tray.UpdateCoatIcon();
+            Icon = _tray.AppIcon;
             Render(true);
         }
 
